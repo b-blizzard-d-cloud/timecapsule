@@ -42,10 +42,26 @@ if (PHP_SAPI !== 'cli') {
     });
 }
 
-// Sessions are plain files in storage/sessions/.
+// Sessions are items in a DynamoDB table (SESSIONS_TABLE), so every server behind the
+// load balancer reads the same session. The table key is "id" and the TTL attribute
+// is "expires"; DynamoDB deletes expired items by itself. Credentials come from the
+// EC2 instance role (timecapsule-dev-app-role), no access keys are stored in the app.
 function start_session(): void
 {
-    session_save_path(ROOT_DIR . '/storage/sessions');
+    $table = config('SESSIONS_TABLE');
+    if ($table === null) {
+        throw new RuntimeException('SESSIONS_TABLE is not set in .env');
+    }
+    $client = new \Aws\DynamoDb\DynamoDbClient([
+        'region' => config('AWS_REGION', 'eu-central-1'),
+        'version' => 'latest',
+    ]);
+    $handler = \Aws\DynamoDb\SessionHandler::fromClient($client, [
+        'table_name' => $table,
+        'session_lifetime' => 1800,
+        'automatic_gc' => 0,
+    ]);
+    session_set_save_handler($handler, true);
     session_name('timecapsule_session');
     session_set_cookie_params([
         'httponly' => true,
