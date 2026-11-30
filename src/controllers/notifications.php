@@ -1,6 +1,6 @@
 <?php
-// GET /notifications — the "e-mails" the app would have sent (rows written by mailer.php
-// and open_due_capsules()).
+// GET /notifications — the "e-mails" the app would have sent. Rows are written by the Lambda
+// function timecapsule-dev-mailer (capsule sealed, capsule opened).
 function notifications_index(): void
 {
     $user = require_user();
