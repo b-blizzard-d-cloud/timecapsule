@@ -59,7 +59,6 @@ function start_session(): void
     $handler = \Aws\DynamoDb\SessionHandler::fromClient($client, [
         'table_name' => $table,
         'session_lifetime' => 1800,
-        'automatic_gc' => 0,
     ]);
     session_set_save_handler($handler, true);
     session_name('timecapsule_session');
