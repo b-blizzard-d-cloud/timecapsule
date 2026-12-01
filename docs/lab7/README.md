@@ -116,7 +116,7 @@
 
 ### Задание 7. Публикация событий из приложения
 
-Функция `mail_send()` с задержкой `MAIL_DELAY_SECONDS` заменена публикацией `capsule.sealed` (`src/events.php`). Роль `timecapsule-dev-app-role` получила политику `timecapsule-dev-app-events` (sns:Publish на одну тему). Код в репозитории: коммиты `3ae7b33` и `326a1ec`.
+Функция `mail_send()` с задержкой `MAIL_DELAY_SECONDS` заменена публикацией `capsule.sealed` (`src/events.php`). Роль `timecapsule-dev-app-role` получила политику `timecapsule-dev-app-events` (sns:Publish на одну тему). Код в репозитории: коммиты `4c80b9c` и `e3cbf9f`.
 
 Замер на сервере приложения через PHP CLI (сохранение капсулы плюс отправка события или письма):
 
