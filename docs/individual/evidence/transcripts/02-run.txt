@@ -1,0 +1,92 @@
+
+[1.1] Кто я до смены роли (ожидаю: user/... исходный пользователь)
+arn:aws:iam::<ACCOUNT_ID>:user/danametelska_student
+
+[1.2] assume-role в ind-text-reader (вывод скрыт)
+код возврата: 0
+
+[1.3] Проверка 1: кто я теперь (ожидаю: assumed-role/ind-text-reader/ind-md)
+arn:aws:sts::<ACCOUNT_ID>:assumed-role/ind-text-reader/ind-md
+
+[1.4] Проверка 2: ключи есть только в окружении, значения не печатаются (ожидаю: 3 переменные, в ~/.aws нет сессионных ключей)
+3
+aws_session_token в файлах конфигурации: 0
+
+[2.1] DetectText: печатная открытка (ожидаю: >=4 LINE, средняя уверенность >95)
+код возврата: 0
+-- строки (LINE) и уверенность:
+0	Draga Ana,	100.0
+1	Multumesc pentru vara de la Sinaia.	99.88922119140625
+2	Deschide capsula in 2030, la ziua ta.	99.92701721191406
+3	Ana Exemplu	99.84333801269531
+4	str. Exemplu 1	99.42339324951172
+5	Cu drag, Elena	99.95977020263672
+-- проверка: счётчики из сохранённого JSON (LINE, WORD)
+LINE: 6 WORD: 23
+средняя уверенность LINE: 99.84
+bbox первой строки (доли кадра): left=0.074 top=0.189 width=0.150 height=0.043
+-- проверка: сверка с эталонным текстом (difflib, эталон из make_samples.py)
+Draga Ana,                                 сходство 1.00
+Multumesc pentru vara de la Sinaia.        сходство 1.00
+Deschide capsula in 2030, la ziua ta.      сходство 1.00
+Cu drag, Elena                             сходство 1.00
+
+[2.2] Результат в виде текстового файла (оцифровка)
+-- проверка: wc -l и содержимое
+       6
+Draga Ana,
+Multumesc pentru vara de la Sinaia.
+Deschide capsula in 2030, la ziua ta.
+Ana Exemplu
+str. Exemplu 1
+Cu drag, Elena
+
+[3.1] DetectText: открытка шрифтом, имитирующим почерк (ожидаю: уверенность ниже, возможны ошибки в словах)
+код возврата: 0
+Draga Ana,	100.0
+Multumesc pentru vara de la Sinaia.	99.84077453613281
+Ana Exemplu	99.37213897705078
+Deschide capsula in 2030, la ziua ta.	99.78012084960938
+str. Exemplu 1	99.20178985595703
+Cu drag, Elena	100.0
+
+[3.2] Фильтр: WordFilter MinConfidence=99 (ожидаю: слов не больше, чем без фильтра)
+WORD без фильтра: 23; WORD с MinConfidence=99: 22
+
+[4.1] Что будет, если: фото без текста (ожидаю: код 0, TextDetections = [] , 0 строк, не ошибка)
+код возврата: 0
+0
+
+[4.2] Что будет, если: PDF вместо изображения (ожидаю: InvalidImageFormatException)
+
+aws: [ERROR]: An error occurred (InvalidImageFormatException) when calling the DetectText operation: Request has invalid image format
+код возврата: 254
+
+[4.3] Что будет, если: файл 9 MB как bytes (ожидаю: отказ по размеру)
+размер файла, байт: 9014338
+
+aws: [ERROR]: An error occurred (ValidationException) when calling the DetectText operation: 1 validation error detected: Value at 'image.bytes' failed to satisfy constraint: Member must have length less than or equal to 5242880
+код возврата: 254
+
+[4.4] Что будет, если: 130 слов на открытке (ожидаю: не больше 100 WORD)
+100	10
+
+[5.1] Что будет, если: роль без rekognition:DetectText
+-- проверка личности (ожидаю: assumed-role/ind-text-denied/ind-md)
+arn:aws:sts::<ACCOUNT_ID>:assumed-role/ind-text-denied/ind-md
+-- ожидаю: AccessDeniedException на DetectText
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the DetectText operation: User: arn:aws:sts::<ACCOUNT_ID>:assumed-role/ind-text-denied/ind-md is not authorized to perform: rekognition:DetectText because no identity-based policy allows the rekognition:DetectText action
+код возврата: 254
+-- контроль: DetectLabels этой же ролью разрешён (ожидаю: код 0)
+3
+код возврата: 0
+
+[5.2] Независимая проверка отказа: simulate-principal-policy от исходной личности
+ind-text-reader -> allowed
+ind-text-denied -> implicitDeny
+
+[6.1] Сессия закрыта (ожидаю: снова user/..., переменных 0)
+arn:aws:iam::<ACCOUNT_ID>:user/danametelska_student
+0
+итого вызовов DetectText: см. журнал

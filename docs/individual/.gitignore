@@ -1,0 +1,8 @@
+logs/
+_tools/
+.secrets
+PLACEHOLDERS.txt
+CONSOLE_TODO.md
+*.pyc
+__pycache__/
+.DS_Store

@@ -1,0 +1,27 @@
+
+== 1. Политика ind-text-reader-policy: только rekognition:DetectText
+ind-text-reader-policy
+-- проверка: get-policy-version
+Allow	rekognition:DetectText
+
+== 2. Политика ind-text-denied-policy: только rekognition:DetectLabels (для проверки отказа)
+ind-text-denied-policy
+Allow	rekognition:DetectLabels
+
+== 3. Роль ind-text-reader
+ind-text-reader
+-- проверка: list-attached-role-policies
+ind-text-reader-policy
+-- проверка: теги роли
+Lab	individual
+Name	ind-text-reader
+
+== 3. Роль ind-text-denied
+ind-text-denied
+-- проверка: list-attached-role-policies
+ind-text-denied-policy
+-- проверка: теги роли
+Lab	individual
+Name	ind-text-denied
+
+setup: готово
